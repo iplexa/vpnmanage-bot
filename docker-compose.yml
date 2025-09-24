@@ -1,0 +1,70 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: telegram_bot_db
+    environment:
+      POSTGRES_DB: telegram_bot_db
+      POSTGRES_USER: telegram_bot_user
+      POSTGRES_PASSWORD: telegram_bot_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U telegram_bot_user -d telegram_bot_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Telegram Bot
+  bot:
+    build: .
+    container_name: telegram_bot
+    environment:
+      - BOT_TOKEN=${BOT_TOKEN}
+      - DATABASE_URL=postgresql+asyncpg://telegram_bot_user:telegram_bot_password@postgres:5432/telegram_bot_db
+      - XUI_PANELS=${XUI_PANELS}
+      - ADMIN_TELEGRAM_IDS=${ADMIN_TELEGRAM_IDS}
+      - DEFAULT_LANGUAGE=${DEFAULT_LANGUAGE}
+      - ENABLE_NOTIFICATIONS=${ENABLE_NOTIFICATIONS}
+      - TRAFFIC_WARNING_THRESHOLD=${TRAFFIC_WARNING_THRESHOLD}
+      - DAILY_CHECK_TIME=${DAILY_CHECK_TIME}
+      - LOG_LEVEL=${LOG_LEVEL}
+    volumes:
+      - ./logs:/app/logs
+      - ./config.env:/app/config.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys; sys.exit(0)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Redis (for future use with caching)
+  redis:
+    image: redis:7-alpine
+    container_name: telegram_bot_redis
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  default:
+    name: telegram_bot_network
