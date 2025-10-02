@@ -28,6 +28,7 @@ ENV/
 env/
 .env
 
+
 # IDE
 .vscode/
 .idea/
@@ -122,3 +123,4 @@ dmypy.json
 
 #old
 _old/
+pyproject.toml
