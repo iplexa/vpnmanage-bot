@@ -6,7 +6,7 @@ from aiogram.exceptions import TelegramBadRequest
 from aiogram.enums.chat_member_status import ChatMemberStatus
 
 
-from config import LOGIN, PASSWORD, SECRETPATH
+from config import LOGIN, PASSWORD, SECRETPATH,PANEL_SERVER_PORT
 
 
 router = Router()
@@ -17,7 +17,7 @@ MAIN_REMARK = "nl2"  # ⬅️ It can be any string.
 SERVER_PORT = 10991  # ⬅️ Your server port here.
 
 api = AsyncApi(
-    f"https://{XUI_EXTERNAL_IP}:{SERVER_PORT}/{SECRETPATH}/", f"{LOGIN}", f"{PASSWORD}"
+    f"https://{XUI_EXTERNAL_IP}:{PANEL_SERVER_PORT}/{SECRETPATH}/", f"{LOGIN}", f"{PASSWORD}"
 )
 
 
@@ -59,7 +59,6 @@ async def get_client(message: types.Message):
 
     inbound = await api.inbound.get_by_id(INBOUND_ID)
     # print(f"Inbound has {len(inbound.settings.clients)} clients")
-
     for c in inbound.settings.clients:
         if c.email == user_email:
             inb_client = c

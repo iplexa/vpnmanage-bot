@@ -6,7 +6,7 @@ import asyncio
 from aiogram import Bot, Dispatcher
 
 
-from app.handlers import xuirouter
+from handlers import xuirouter
 
 from config import BOT_TOKEN
 
