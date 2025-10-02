@@ -1,0 +1,22 @@
+{
+    "servers": [
+        {
+            "name": "nl",
+            "hostname": "nl.mskvpn.ru",
+            "secretpath": "secretpath",
+            "port": 8443
+        },
+        {
+            "name": "nl2",
+            "hostname": "nl2.mskvpn.ru",
+            "secretpath": "secretpath",
+            "port": 2053
+        },
+        {
+            "name": "de",
+            "hostname": "de.mskvpn.ru",
+            "secretpath": "a5BRXTri74lOMmw",
+            "port": 11433
+        }
+    ]
+}
