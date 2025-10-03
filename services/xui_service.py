@@ -1,4 +1,6 @@
+import os
 import json
+from pathlib import Path
 
 from py3xui import AsyncApi, Client, Inbound, Server
 from dataclasses import dataclass
@@ -47,8 +49,11 @@ class XuiService:
 
         return connection_string
     
-    def __init__(self, servers: list[XuiServer]) -> None:
-        with open('../servers.json', 'r', encoding='utf-8') as f:
+    def __init__(self) -> None:
+        project_root = Path(__file__).parent.parent
+        servers_file = project_root / 'servers.json'
+
+        with open(servers_file, 'r', encoding='utf-8') as f:
             data = json.load(f)
 
         servers = [XuiServer(**server) for server in data["servers"]]
@@ -56,6 +61,9 @@ class XuiService:
 
         self.login = LOGIN
         self.password = PASSWORD
+
+    def get_server_list(self) -> list[XuiServer]:
+        return self.servers
 
     async def get_server_by_name(self, name: str) -> XuiServer | None:
         for server in self.servers:

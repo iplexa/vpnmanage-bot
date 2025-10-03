@@ -6,7 +6,7 @@ import asyncio
 
 
 class MessageUtils:
-    async def safe_edit_message(callback: CallbackQuery, text: str, reply_markup=None, parse_mode=None):
+    async def safe_edit_message(callback: CallbackQuery, text: str, reply_markup=None, parse_mode='HTML'):
         """
         Безопасное редактирование сообщения с обработкой таймаутов]
         """

@@ -1,6 +1,6 @@
 from aiogram.types import (
-  KeyboardButton, ReplayKeyboardRemove,
-  ReplayKeyboardMarkup,InlineKeyboardMarkup, InlineKeyboardButton
+  KeyboardButton, ReplyKeyboardRemove,
+  ReplyKeyboardMarkup,InlineKeyboardMarkup, InlineKeyboardButton
   )
 
 
