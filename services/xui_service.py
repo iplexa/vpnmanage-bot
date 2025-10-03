@@ -15,6 +15,38 @@ class XuiServer():
 
 
 class XuiService:
+    def _get_connection_string(
+            inbound: Inbound, 
+            user_uuid: str, 
+            user_email: int, 
+            hostname: str, 
+            port: int, 
+            main_remark: str
+        ) -> str:
+        """Prepare a connection string for the given inbound, user UUID and telegram ID.
+
+        Arguments:
+            inbound (Inbound): The inbound object.
+            user_uuid (str): The UUID of the user.
+            user_email (int): The email of the user.
+
+        Returns:
+            str: The connection string.
+        """
+        public_key = inbound.stream_settings.reality_settings.get("settings").get(
+            "publicKey"
+        )
+        website_name = inbound.stream_settings.reality_settings.get("serverNames")[0]
+        short_id = inbound.stream_settings.reality_settings.get("shortIds")[0]
+
+        connection_string = (
+            f"vless://{user_uuid}@{hostname}:{port}"
+            f"?type=tcp&security=reality&pbk={public_key}&fp=chrome&sni={website_name}"
+            f"&sid={short_id}&spx=%2F#{main_remark}-{user_email}"
+        )
+
+        return connection_string
+    
     def __init__(self, servers: list[XuiServer]) -> None:
         with open('../servers.json', 'r', encoding='utf-8') as f:
             data = json.load(f)
@@ -66,7 +98,7 @@ class XuiService:
             print(f"Failed to get client {email} from {server}: {e}")
             return None
         
-    async def get_inbound(self, server: XuiServer | str, inbound_id: int) -> Inbound | None:
+    async def get_inbound(self, server: XuiServer | str, inbound_id: int = 1) -> Inbound | None:
         api: AsyncApi = await self.get_api(server)
         try:
             inbound: Inbound | None = await api.inbound.get_by_id(inbound_id)
@@ -74,8 +106,42 @@ class XuiService:
         except Exception as e:
             print(f"Failed to get inbound {inbound_id} from {server}: {e}")
             return None
+        
+    async def get_client_connection_string(self, server: XuiServer | str, client: str | Client, inbound_id: int = 1) -> str | None:
+        if isinstance(client, Client):
+            client = client.email
+        
+        inbound: Inbound = await self.get_inbound(
+            server=server, inbound_id=inbound_id
+        )
 
-    
+        if inbound is None:
+            raise ValueError(f"Inbound {inbound_id} not found on server {server}")
+
+        for c in inbound.settings.clients:
+            if c.email == client:
+                inb_client = c
+                break
+        if not inb_client:
+            raise ValueError(f"Client with email {client} not found in inbound {inbound_id}")
+
+        client_uuid = inb_client.id
+        
+        connection_string = self._get_connection_string(
+            inbound, client_uuid, client, server.hostname, server.port, inbound.remark
+        )
+
+        if not connection_string:
+            raise ValueError(f"Failed to generate connection string for client {client}")
+        
+        return connection_string
+        
+
+
+        
+
+        
+
 
     
 
