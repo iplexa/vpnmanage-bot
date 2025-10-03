@@ -51,12 +51,32 @@ class XuiService:
         )
 
         try:
-            await api.login
+            await api.login()
         except Exception as e:
             raise ConnectionError(f"Failed to login to {server.hostname}: {e}")
 
         return api
     
+    async def get_client(self, server: XuiServer | str, email: str) -> Client | None:
+        api: AsyncApi = await self.get_api(server)
+        try:
+            client: Client | None = await api.client.get_by_email(email)
+            return client
+        except Exception as e:
+            print(f"Failed to get client {email} from {server}: {e}")
+            return None
+        
+    async def get_inbound(self, server: XuiServer | str, inbound_id: int) -> Inbound | None:
+        api: AsyncApi = await self.get_api(server)
+        try:
+            inbound: Inbound | None = await api.inbound.get_by_id(inbound_id)
+            return inbound
+        except Exception as e:
+            print(f"Failed to get inbound {inbound_id} from {server}: {e}")
+            return None
+
+    
+
     
 
     
